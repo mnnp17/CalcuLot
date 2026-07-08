@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Calcu-Lot Mobile | SPA Trade Risk Calculator</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Kalkulator ukuran lot dan manajemen risiko forex, komoditas, dan emas (XAUUSD) tercepat untuk trader mobile. Hitung instan dengan zero-latency.">
+  <meta name="author" content="Calcu-Lot Team">
+  <meta name="theme-color" content="#0f172a">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            },
+            buy: {
+              500: '#10b981',
+              600: '#059669',
+            },
+            sell: {
+              500: '#f43f5e',
+              600: '#e11d48',
+            }
+          },
+          boxShadow: {
+            'glow-buy': '0 0 15px rgba(16, 185, 129, 0.2)',
+            'glow-sell': '0 0 15px rgba(244, 63, 94, 0.2)',
+            'glow-brand': '0 0 15px rgba(99, 102, 241, 0.25)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom Base Styles for Mobile Feel -->
+  <style>
+    /* Prevents pull-to-refresh and elastic bounce on mobile iOS */
+    html, body {
+      overscroll-behavior-y: contain;
+      height: 100%;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    
+    /* Input element standard styles */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Soft transition for theme toggle */
+    .theme-transition {
+      transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans theme-transition h-[100dvh] flex flex-col overflow-hidden select-none">
+
+  <!-- Main Container -->
+  <div class="flex-1 flex flex-col w-full max-w-md mx-auto bg-white dark:bg-slate-950 shadow-2xl relative overflow-hidden h-full border-x border-slate-200 dark:border-slate-800/40">
+    
+    <!-- ROW 1: HEADER COMPONENT -->
+    <header class="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-slate-800/60 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md z-10 shrink-0">
+      <div class="flex items-center gap-2">
+        <div class="h-7 w-7 rounded-lg bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-600/30">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+          </svg>
+        </div>
+        <span class="font-heading font-extrabold text-lg tracking-tight bg-gradient-to-r from-slate-950 via-slate-700 to-slate-500 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent">CALCU-LOT</span>
+      </div>
+
+      <!-- Header Action Controls -->
+      <div class="flex items-center gap-3">
+        <!-- Account Currency (Fixed USD indicator) -->
+        <span class="text-xs bg-slate-100 dark:bg-slate-900 px-2 py-1 rounded text-slate-650 dark:text-slate-400 border border-slate-200 dark:border-slate-700/30 font-medium">USD ($)</span>
+        
+        <!-- Dark/Light Mode Toggle -->
+        <button id="themeToggleBtn" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/50 active:scale-95 transition-all" aria-label="Toggle theme">
+          <!-- Sun Icon (visible in Dark Mode) -->
+          <svg id="sunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m2.828 0l-.707-.707m12.728-12.728l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path>
+          </svg>
+          <!-- Moon Icon (visible in Light Mode) -->
+          <svg id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- FORM INPUT SECTION -->
+    <main class="flex-1 overflow-y-auto px-4 py-3 space-y-3 pb-48">
+      
+      <!-- ROW 2: Account Settings (Balance + Account Type Segmented Control) -->
+      <section class="bg-slate-100/50 dark:bg-slate-950/40 p-3 rounded-xl border border-slate-200 dark:border-slate-800/80 shadow-sm">
+        <div class="grid grid-cols-12 gap-2.5">
+          <!-- Account Balance Input (col-span-7) -->
+          <div class="col-span-7 flex flex-col space-y-1">
+            <label for="balanceInput" class="text-[9px] text-slate-500 dark:text-slate-400 uppercase font-semibold pl-1">Modal Akun</label>
+            <input type="number" id="balanceInput" inputmode="decimal" placeholder="1000" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 dark:focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 text-slate-900 dark:text-white rounded-lg px-3 py-2 font-bold text-base outline-none transition-all placeholder:text-slate-400">
+          </div>
+          <!-- Account Type Segmented Control (col-span-5) -->
+          <div class="col-span-5 flex flex-col space-y-1">
+            <span class="text-[9px] text-slate-500 dark:text-slate-400 uppercase font-semibold pl-1">Tipe Akun</span>
+            <div class="flex bg-slate-200 dark:bg-slate-900 rounded-lg p-0.5 border border-slate-300/40 dark:border-slate-700/30 h-10">
+              <button id="accountStandardBtn" class="flex-1 rounded text-xs font-bold uppercase transition-all bg-indigo-600 text-white shadow-sm" type="button">Std</button>
+              <button id="accountCentBtn" class="flex-1 rounded text-xs font-bold uppercase transition-all text-slate-600 dark:text-slate-400" type="button">Cent</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROW 3: Risk Settings (Toggle %/$ + Input + Presets) -->
+      <section class="bg-slate-100/50 dark:bg-slate-950/40 p-3 rounded-xl border border-slate-200 dark:border-slate-800/80 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold text-indigo-650 dark:text-indigo-400 tracking-wider uppercase font-heading">Setelan Risiko</h2>
+          <!-- Percentage vs Dollar Segmented Control -->
+          <div class="flex bg-slate-200 dark:bg-slate-900 rounded-lg p-0.5 border border-slate-300/40 dark:border-slate-700/30">
+            <button id="riskPercentBtn" class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase transition-all bg-indigo-600 text-white shadow-sm" type="button">% Persen</button>
+            <button id="riskDollarBtn" class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase transition-all text-slate-600 dark:text-slate-400" type="button">$ Dollar</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <!-- Risk Input -->
+          <div class="flex flex-col space-y-1">
+            <label id="riskInputLabel" for="riskInput" class="text-[9px] text-slate-500 dark:text-slate-400 uppercase font-semibold pl-1">Risiko (%)</label>
+            <div class="relative">
+              <input type="number" id="riskInput" inputmode="decimal" placeholder="1" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 dark:focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 text-slate-900 dark:text-white rounded-lg pl-3 pr-10 py-2 font-bold text-base outline-none transition-all placeholder:text-slate-400">
+              <div id="riskSymbolSuffix" class="absolute right-3.5 top-1/2 -translate-y-1/2 font-extrabold text-slate-400 dark:text-slate-500 text-base">%</div>
+            </div>
+          </div>
+
+          <!-- Risk Presets for fast tapping (Only shown in % mode) -->
+          <div class="grid grid-cols-4 gap-1.5" id="riskPresetsContainer">
+            <!-- Dynamically populated in app.js, hidden when in dollar mode -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ROW 4: Instrument Trading & Auto-Detect Toggle -->
+      <section class="bg-slate-100/50 dark:bg-slate-950/40 p-3 rounded-xl border border-slate-200 dark:border-slate-800/80 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold text-indigo-650 dark:text-indigo-400 tracking-wider uppercase font-heading">Instrumen</h2>
+          
+          <!-- Auto Detect Toggle Switch -->
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <span class="text-[9px] text-slate-500 dark:text-slate-400 font-bold uppercase">Auto-Detect</span>
+            <div class="relative">
+              <input type="checkbox" id="autoDetectToggle" class="sr-only" checked>
+              <div class="block bg-slate-250 dark:bg-slate-900 w-7 h-4 rounded-full border border-slate-350 dark:border-slate-700/50"></div>
+              <div class="dot absolute left-0.5 top-0.5 bg-indigo-500 w-3 h-3 rounded-full transition-transform translate-x-3"></div>
+            </div>
+          </label>
+        </div>
+
+        <!-- Instrument Selection Buttons -->
+        <div class="grid grid-cols-3 gap-2" id="instrumentGrid">
+          <button type="button" id="instMajorBtn" data-inst="major" class="inst-btn py-1.5 px-1.5 rounded-lg bg-indigo-600 text-white border border-indigo-500 text-center flex flex-col items-center justify-center shadow-md active:scale-95 transition-all">
+            <span class="text-xs font-bold font-heading leading-tight">Major</span>
+            <span class="text-[8px] opacity-75 leading-none mt-0.5">5 Dec. (0.0001)</span>
+          </button>
+          <button type="button" id="instJpyBtn" data-inst="jpy" class="inst-btn py-1.5 px-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-700/50 text-slate-650 dark:text-slate-400 text-center flex flex-col items-center justify-center active:scale-95 transition-all">
+            <span class="text-xs font-bold font-heading leading-tight">JPY Pairs</span>
+            <span class="text-[8px] opacity-75 leading-none mt-0.5">3 Dec. (0.01)</span>
+          </button>
+          <button type="button" id="instGoldBtn" data-inst="gold" class="inst-btn py-1.5 px-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-700/50 text-slate-650 dark:text-slate-400 text-center flex flex-col items-center justify-center active:scale-95 transition-all">
+            <span class="text-xs font-bold font-heading leading-tight">Gold</span>
+            <span class="text-[8px] opacity-75 leading-none mt-0.5">XAUUSD (0.1)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ROW 5: Form Parameter Input (Auto-Detect ON vs OFF) -->
+      <section class="bg-slate-100/50 dark:bg-slate-950/40 p-3 rounded-xl border border-slate-200 dark:border-slate-800/80 shadow-sm">
+        
+        <!-- Container for Auto-Detect ON: Entry, Stop Loss, Take Profit -->
+        <div id="autoDetectOnContainer" class="grid grid-cols-3 gap-2">
+          <!-- Entry Price -->
+          <div class="flex flex-col space-y-1">
+            <label for="entryInput" class="text-[9px] text-slate-500 dark:text-slate-400 uppercase font-semibold pl-1">Entry</label>
+            <input type="number" id="entryInput" step="any" inputmode="decimal" placeholder="0.0000" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 dark:focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 text-slate-900 dark:text-white rounded-lg px-2.5 py-2 font-bold text-sm outline-none transition-all placeholder:text-slate-400">
+          </div>
+          <!-- Stop Loss -->
+          <div class="flex flex-col space-y-1">
+            <label for="slInput" class="text-[9px] text-sell-600 dark:text-sell-500 uppercase font-semibold pl-1">Stop Loss</label>
+            <input type="number" id="slInput" step="any" inputmode="decimal" placeholder="0.0000" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 dark:focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 text-slate-900 dark:text-white rounded-lg px-2.5 py-2 font-bold text-sm outline-none transition-all placeholder:text-slate-400">
+          </div>
+          <!-- Take Profit -->
+          <div class="flex flex-col space-y-1">
+            <label for="tpInput" class="text-[9px] text-buy-600 dark:text-buy-500 uppercase font-semibold pl-1">Take Profit</label>
+            <input type="number" id="tpInput" step="any" inputmode="decimal" placeholder="0.0000" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 dark:focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 text-slate-900 dark:text-white rounded-lg px-2.5 py-2 font-bold text-sm outline-none transition-all placeholder:text-slate-400">
+          </div>
+        </div>
+
+        <!-- Container for Auto-Detect OFF: Manual Pips Input -->
+        <div id="autoDetectOffContainer" class="hidden flex flex-col space-y-1">
+          <label for="manualPipsInput" class="text-[9px] text-slate-500 dark:text-slate-400 uppercase font-semibold pl-1">Jarak Pips Secara Manual</label>
+          <input type="number" id="manualPipsInput" inputmode="decimal" placeholder="Contoh: 50" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 dark:focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 text-slate-900 dark:text-white rounded-lg px-3 py-2 font-bold text-base outline-none transition-all placeholder:text-slate-400">
+        </div>
+      </section>
+
+      <!-- DYNAMIC POSITION DIRECTION BADGE -->
+      <div class="flex justify-center py-0.5">
+        <div id="positionBadge" class="px-5 py-1 rounded-full text-[10px] font-black font-heading tracking-widest uppercase transition-all duration-300 border shadow-sm bg-slate-200 dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-slate-700/60 shadow-slate-200/50 dark:shadow-slate-900/50">
+          WAITING FOR SL & ENTRY
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ROW 6: STICKY BOTTOM PANEL (Calculations Output) -->
+    <section class="absolute bottom-0 left-0 right-0 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-lg px-4 pt-3 pb-5.5 space-y-2.5 z-10 shadow-[0_-5px_20px_rgba(0,0,0,0.1)] dark:shadow-[0_-10px_25px_rgba(0,0,0,0.4)]">
+      
+      <!-- Primary Output Card (Lot Size & Copy Button) -->
+      <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/80 rounded-xl p-2.5 border border-slate-200 dark:border-indigo-900/25 relative overflow-hidden group">
+        <div class="absolute inset-0 bg-gradient-to-r from-indigo-500/5 to-transparent pointer-events-none"></div>
+        <div>
+          <span class="text-[9px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider block">Volume Transaksi</span>
+          <div class="flex items-baseline gap-1">
+            <span id="mainLotOutput" class="text-3xl font-extrabold font-heading text-indigo-650 dark:text-indigo-400 tracking-tight transition-all">0.00</span>
+            <span class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">LOT</span>
+          </div>
+        </div>
+
+        <!-- Copy Action Button -->
+        <button id="copyLotBtn" class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white py-1.5 px-3.5 rounded-lg font-bold text-xs shadow-md shadow-indigo-600/10 active:shadow-none transition-all" type="button">
+          <svg id="copyIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+          </svg>
+          <svg id="checkIcon" class="w-3.5 h-3.5 hidden text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+          </svg>
+          <span id="copyBtnText">Salin</span>
+        </button>
+      </div>
+
+      <!-- Secondary Output Grid 3x2 -->
+      <div class="grid grid-cols-3 gap-2">
+        <!-- SL Pips Card -->
+        <div class="bg-slate-50 dark:bg-slate-900/50 p-1.5 rounded-lg border border-slate-200 dark:border-slate-800/80 text-center">
+          <span class="text-[8px] text-slate-500 dark:text-slate-400 font-medium block uppercase leading-none">Jarak SL</span>
+          <span id="slPipsOutput" class="text-xs font-extrabold text-slate-850 dark:text-slate-200 mt-0.5 block">0.0 Pips</span>
+        </div>
+        <!-- TP Pips Card -->
+        <div class="bg-slate-50 dark:bg-slate-900/50 p-1.5 rounded-lg border border-slate-200 dark:border-slate-800/80 text-center">
+          <span class="text-[8px] text-slate-500 dark:text-slate-400 font-medium block uppercase leading-none">Jarak TP</span>
+          <span id="tpPipsOutput" class="text-xs font-extrabold text-slate-850 dark:text-slate-200 mt-0.5 block">0.0 Pips</span>
+        </div>
+        <!-- R:R Ratio Card -->
+        <div class="bg-slate-50 dark:bg-slate-900/50 p-1.5 rounded-lg border border-slate-200 dark:border-slate-800/80 text-center">
+          <span class="text-[8px] text-slate-500 dark:text-slate-400 font-medium block uppercase leading-none">Rasio RR</span>
+          <span id="rrRatioOutput" class="text-xs font-extrabold text-slate-850 dark:text-slate-200 mt-0.5 block">1 : 0.0</span>
+        </div>
+        <!-- Risk Dollar Card -->
+        <div class="bg-slate-50 dark:bg-slate-900/50 p-1.5 rounded-lg border border-slate-200 dark:border-slate-800/80 text-center">
+          <span class="text-[8px] text-sell-600 dark:text-sell-500 font-medium block uppercase leading-none">Risiko ($)</span>
+          <span id="riskDollarOutput" class="text-xs font-extrabold text-sell-600 dark:text-sell-500 mt-0.5 block">-$0.00</span>
+        </div>
+        <!-- Reward Dollar Card -->
+        <div class="bg-slate-50 dark:bg-slate-900/50 p-1.5 rounded-lg border border-slate-200 dark:border-slate-800/80 text-center">
+          <span class="text-[8px] text-buy-600 dark:text-buy-500 font-medium block uppercase leading-none">Reward ($)</span>
+          <span id="rewardDollarOutput" class="text-xs font-extrabold text-buy-600 dark:text-buy-500 mt-0.5 block">+$0.00</span>
+        </div>
+        <!-- Dynamic Pip Value Info -->
+        <div class="bg-indigo-50 dark:bg-indigo-950/30 p-1.5 rounded-lg border border-indigo-100 dark:border-indigo-900/20 text-center flex flex-col justify-center items-center">
+          <span class="text-[7px] text-indigo-700 dark:text-indigo-400 font-bold block uppercase leading-none">Informasi Pip</span>
+          <span id="pipValInfo" class="text-[9px] font-extrabold text-indigo-700 dark:text-indigo-300 mt-0.5 block leading-tight">Pip Value: $10 / Lot (Standard)</span>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- JavaScript file inclusion -->
+  <script src="app.js"></script>
+</body>
+</html>
